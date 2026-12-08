@@ -15,6 +15,7 @@ import CustomersPage from './pages/CustomersPage';
 import ServicesPage from './pages/ServicesPage';
 import EmployeesPage from './pages/EmployeesPage';
 import ReportManagementPage from './pages/ReportManagementPage';
+import StatementPage from './pages/StatementPage';
 import SettingsPage from './pages/SettingsPage';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 
@@ -194,6 +195,14 @@ export default function App() {
                   element={
                     <ProtectedRoute pageId="reports">
                       <ReportManagementPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="statement"
+                  element={
+                    <ProtectedRoute pageId="statement">
+                      <StatementPage />
                     </ProtectedRoute>
                   }
                 />

@@ -25,6 +25,17 @@ import { useToast } from '../context/ToastContext';
 import DateRangeFilter from '../components/common/DateRangeFilter';
 import { isDateInRange, formatDateRangeLabel } from '../utils/dateFilters';
 
+const INVOICE_FILTERS_STORAGE_KEY = 'gkmetal_invoices_filters_v1';
+
+function readSavedInvoiceFilters() {
+  try {
+    const raw = sessionStorage.getItem(INVOICE_FILTERS_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
 export default function InvoiceListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -35,14 +46,52 @@ export default function InvoiceListPage() {
   const [deleteConfirmInv, setDeleteConfirmInv] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Restore saved search/filter state unless explicit URL query params override it
+  const initialSaved = useMemo(() => readSavedInvoiceFilters(), []);
+  const hasUrlDateParams = Boolean(searchParams.get('period') || searchParams.get('startDate') || searchParams.get('endDate'));
+
   // Filters state
   const statusFilter = searchParams.get('status') || 'All';
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState('invoiceNumber');
-  const [sortOrder, setSortOrder] = useState('desc');
-  const [startDate, setStartDate] = useState(searchParams.get('startDate') || '');
-  const [endDate, setEndDate] = useState(searchParams.get('endDate') || '');
-  const [preset, setPreset] = useState(searchParams.get('period') || (searchParams.get('startDate') ? 'custom' : 'all'));
+  const [searchQuery, setSearchQuery] = useState(() =>
+    searchParams.get('search') ?? initialSaved.searchQuery ?? ''
+  );
+  const [sortBy, setSortBy] = useState(() =>
+    searchParams.get('sortBy') || initialSaved.sortBy || 'invoiceNumber'
+  );
+  const [sortOrder, setSortOrder] = useState(() =>
+    searchParams.get('sortOrder') || initialSaved.sortOrder || 'desc'
+  );
+  const [startDate, setStartDate] = useState(() =>
+    hasUrlDateParams ? (searchParams.get('startDate') || '') : (initialSaved.startDate || '')
+  );
+  const [endDate, setEndDate] = useState(() =>
+    hasUrlDateParams ? (searchParams.get('endDate') || '') : (initialSaved.endDate || '')
+  );
+  const [preset, setPreset] = useState(() => {
+    if (hasUrlDateParams) {
+      return searchParams.get('period') || (searchParams.get('startDate') ? 'custom' : 'all');
+    }
+    return initialSaved.preset || (initialSaved.startDate ? 'custom' : 'all');
+  });
+
+  // Persist search & filter state so returning from an invoice keeps everything intact
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        INVOICE_FILTERS_STORAGE_KEY,
+        JSON.stringify({
+          searchQuery,
+          sortBy,
+          sortOrder,
+          preset,
+          startDate,
+          endDate
+        })
+      );
+    } catch {
+      // Ignore storage quota/privacy errors
+    }
+  }, [searchQuery, sortBy, sortOrder, preset, startDate, endDate]);
 
   const statusTabs = [
     { label: 'All', value: 'All' }
@@ -55,8 +104,9 @@ export default function InvoiceListPage() {
       if (statusFilter && statusFilter !== 'All') {
         params.status = statusFilter;
       }
-      const activeSearch = queryOverride !== undefined ? queryOverride : searchQuery;
-      if (activeSearch) params.search = activeSearch;
+      if (queryOverride !== undefined && queryOverride) {
+        params.search = queryOverride;
+      }
       if (sortBy) params.sortBy = sortBy;
       if (sortOrder) params.sortOrder = sortOrder;
 

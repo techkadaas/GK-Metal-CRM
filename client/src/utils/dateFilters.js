@@ -33,6 +33,7 @@ export const DATE_PRESETS = [
   { label: 'Last Month', value: 'last_month' },
   { label: 'Last 3 Months', value: 'last_3_months' },
   { label: 'Last 6 Months', value: 'last_6_months' },
+  { label: 'This Year', value: 'this_year' },
   { label: 'Custom Range', value: 'custom' }
 ];
 
@@ -84,6 +85,12 @@ export function getDateRangeForPreset(preset, customStart = '', customEnd = '') 
       // From start of month 6 months ago up to today
       const start = new Date(now.getFullYear(), now.getMonth() - 6, 1);
       return { startDate: toDateStr(start), endDate: todayStr, label: 'Last 6 Months' };
+    }
+
+    case 'this_year': {
+      const firstDay = new Date(now.getFullYear(), 0, 1);
+      const lastDay = new Date(now.getFullYear(), 11, 31);
+      return { startDate: toDateStr(firstDay), endDate: toDateStr(lastDay), label: 'This Year' };
     }
 
     case 'custom':

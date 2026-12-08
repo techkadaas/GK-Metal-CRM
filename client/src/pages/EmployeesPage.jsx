@@ -30,6 +30,7 @@ const SYSTEM_PAGES = [
   { id: 'customers', label: 'Customers', desc: 'Client database & balance ledger' },
   { id: 'services', label: 'Services', desc: 'Testing charges catalog & HSN/SAC codes' },
   { id: 'reports', label: 'Report Management', desc: 'Test reports and certificates' },
+  { id: 'statement', label: 'Statement', desc: 'Client & individual statements with Excel/PDF download' },
   { id: 'employees', label: 'Staff & Roles (RBAC)', desc: 'Manage employees, credentials & page permissions' },
   { id: 'settings', label: 'Lab Settings', desc: 'Company profile, bank details & invoice numbering' }
 ];

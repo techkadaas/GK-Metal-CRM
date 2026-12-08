@@ -7,7 +7,10 @@ import {
   UserCheck,
   Settings,
   ClipboardList,
-  LogOut
+  FileSpreadsheet,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -18,7 +21,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
   const { hasPageAccess, logout } = useAuth();
 
   const navLinkClass = ({ isActive }) =>
-    `flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all duration-150 ${
+    `flex items-center ${isOpen ? 'gap-3 px-3' : 'justify-center px-2'} py-2.5 rounded-lg text-xs font-medium transition-all duration-150 ${
       isActive
         ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold shadow-md shadow-blue-950/50 border border-blue-400/30'
         : 'text-blue-100/70 hover:text-white hover:bg-white/[0.08] active:scale-[0.98]'
@@ -40,13 +43,33 @@ export default function Sidebar({ isOpen, setIsOpen }) {
         isOpen ? 'w-64' : 'w-20'
       }`}
     >
-      {/* Brand Header */}
-      <div className="h-16 flex items-center px-6 border-b border-blue-900/40 bg-[#07132a]/70 backdrop-blur-xs">
-        <NavLink to="/dashboard" className="flex items-center overflow-hidden group">
-          <span className="font-black text-lg tracking-wider text-white uppercase whitespace-nowrap group-hover:text-blue-300 transition">
-            {isOpen ? 'GK METAL' : 'GK'}
-          </span>
-        </NavLink>
+      {/* Brand Header & Collapse Toggle */}
+      <div
+        className={`h-16 flex items-center border-b border-blue-900/40 bg-[#07132a]/70 backdrop-blur-xs ${
+          isOpen ? 'justify-between px-5' : 'justify-center px-3'
+        }`}
+      >
+        {isOpen && (
+          <NavLink to="/dashboard" className="flex items-center overflow-hidden group">
+            <span className="font-black text-lg tracking-wider text-white uppercase whitespace-nowrap group-hover:text-blue-300 transition">
+              GK METAL
+            </span>
+          </NavLink>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          title={isOpen ? 'Close sidebar' : 'Open sidebar'}
+          aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'}
+          className="p-2 rounded-lg text-blue-200/80 hover:text-white hover:bg-white/[0.1] transition cursor-pointer"
+        >
+          {isOpen ? (
+            <PanelLeftClose className="w-4 h-4" />
+          ) : (
+            <PanelLeftOpen className="w-5 h-5" />
+          )}
+        </button>
       </div>
 
       {/* Main Navigation */}
@@ -60,7 +83,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
 
         {/* Dashboard */}
         {hasPageAccess('dashboard') && (
-          <NavLink to="/dashboard" className={navLinkClass}>
+          <NavLink to="/dashboard" title="Dashboard" className={navLinkClass}>
             <LayoutDashboard className="w-4 h-4 shrink-0" />
             {isOpen && <span>Dashboard</span>}
           </NavLink>
@@ -68,7 +91,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
 
         {/* Invoices */}
         {hasPageAccess('invoices') && (
-          <NavLink to="/invoices" className={navLinkClass}>
+          <NavLink to="/invoices" title="Invoices" className={navLinkClass}>
             <FileText className="w-4 h-4 shrink-0" />
             {isOpen && <span>Invoices</span>}
           </NavLink>
@@ -76,7 +99,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
 
         {/* Customers / Buyers */}
         {hasPageAccess('customers') && (
-          <NavLink to="/customers" className={navLinkClass}>
+          <NavLink to="/customers" title="Customers" className={navLinkClass}>
             <Building2 className="w-4 h-4 shrink-0" />
             {isOpen && <span>Customers</span>}
           </NavLink>
@@ -84,9 +107,17 @@ export default function Sidebar({ isOpen, setIsOpen }) {
 
         {/* Report Management */}
         {hasPageAccess('reports') && (
-          <NavLink to="/reports" className={navLinkClass}>
+          <NavLink to="/reports" title="Report Management" className={navLinkClass}>
             <ClipboardList className="w-4 h-4 shrink-0" />
             {isOpen && <span>Report Management</span>}
+          </NavLink>
+        )}
+
+        {/* Statement */}
+        {hasPageAccess('statement') && (
+          <NavLink to="/statement" title="Statement" className={navLinkClass}>
+            <FileSpreadsheet className="w-4 h-4 shrink-0" />
+            {isOpen && <span>Statement</span>}
           </NavLink>
         )}
 
@@ -99,7 +130,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
 
         {/* Employees & RBAC */}
         {hasPageAccess('employees') && (
-          <NavLink to="/employees" className={navLinkClass}>
+          <NavLink to="/employees" title="Employees" className={navLinkClass}>
             <UserCheck className="w-4 h-4 shrink-0" />
             {isOpen && <span>Employees</span>}
           </NavLink>
@@ -107,7 +138,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
 
         {/* System Settings */}
         {hasPageAccess('settings') && (
-          <NavLink to="/settings" className={navLinkClass}>
+          <NavLink to="/settings" title="Settings" className={navLinkClass}>
             <Settings className="w-4 h-4 shrink-0" />
             {isOpen && <span>Settings</span>}
           </NavLink>
@@ -118,7 +149,9 @@ export default function Sidebar({ isOpen, setIsOpen }) {
       <div className="p-3 border-t border-blue-900/40 bg-[#07132a]/60">
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold text-rose-300 hover:text-white hover:bg-rose-500/20 border border-transparent hover:border-rose-500/30 transition cursor-pointer"
+          className={`w-full flex items-center ${
+            isOpen ? 'gap-3 px-3' : 'justify-center px-2'
+          } py-2.5 rounded-lg text-xs font-semibold text-rose-300 hover:text-white hover:bg-rose-500/20 border border-transparent hover:border-rose-500/30 transition cursor-pointer`}
           title="Sign Out"
         >
           <LogOut className="w-4 h-4 shrink-0 text-rose-400" />
